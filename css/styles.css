@@ -140,6 +140,55 @@ img {
   box-shadow: 0 6px 16px rgba(255, 107, 0, 0.35);
 }
 
+.account-btn {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 48px;
+  height: 48px;
+  margin-left: 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 50%;
+  background: rgba(22, 22, 22, 0.9);
+  color: #ffffff;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.account-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: #ff6b00;
+  background: #222222;
+}
+
+.account-btn:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.account-load-feedback {
+  max-width: 14rem;
+  color: #ff8c8c;
+  font-size: 0.8rem;
+}
+
+.account-load-feedback:empty {
+  display: none;
+}
+
+.account-btn svg {
+  width: 25px;
+  height: 25px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
 .homepage {
   justify-content: space-between;
   padding: 0;
@@ -976,6 +1025,36 @@ img {
    MOBIEL (<= 480px)
    ========================================== */
 @media (max-width: 480px) {
+  .homepage-header {
+    gap: 0.5rem;
+    padding: 1rem 0.75rem;
+  }
+
+  .logo-name {
+    font-size: 1rem;
+    white-space: nowrap;
+  }
+
+  #homepage-gif {
+    display: none;
+  }
+
+  .contact-btn {
+    padding: 0.55rem 0.75rem;
+    font-size: 0.78rem;
+    white-space: nowrap;
+  }
+
+  .account-btn {
+    width: 2.5rem;
+    height: 2.5rem;
+    margin-left: 0;
+  }
+
+  .account-dialog-panel {
+    padding: 1.5rem;
+  }
+
   .screen-container {
     padding: 40px 15px;
     min-height: auto;
@@ -1000,5 +1079,293 @@ img {
 
   .nav-section ul {
     margin-top: 0;
+  }
+}
+
+.account-dialog {
+  width: min(64rem, calc(100% - 2rem));
+  max-width: none;
+  max-height: 90vh;
+  overflow-y: auto;
+  margin: auto;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+  background: #161616;
+  color: #f3f3f3;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65);
+}
+
+.account-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.76);
+  backdrop-filter: blur(5px);
+}
+
+.account-dialog-panel {
+  position: relative;
+  padding: 2rem;
+}
+
+.account-dialog [hidden] {
+  display: none !important;
+}
+
+.account-dialog h2 {
+  padding-right: 2rem;
+  margin-bottom: 0.5rem;
+  color: #ffffff;
+  font-size: 1.65rem;
+}
+
+.account-dialog p {
+  margin: 0 0 1.2rem;
+  color: #c8c8c8;
+  font-size: 0.98rem;
+  line-height: 1.55;
+}
+
+.account-workspace-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.account-workspace-header h2 {
+  margin: 0;
+}
+
+.account-workspace-header p {
+  flex: 1;
+  margin: 0;
+}
+
+.account-close-btn {
+  position: absolute;
+  top: 0.8rem;
+  right: 0.9rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #cccccc;
+  cursor: pointer;
+  font-size: 1.7rem;
+  line-height: 1;
+}
+
+.account-close-btn:hover {
+  background: #292929;
+  color: #ffffff;
+}
+
+.account-login-form {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.account-login-form label {
+  color: #e6e6e6;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.account-login-form input,
+.content-form input,
+.content-form textarea {
+  width: 100%;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid #3a3a3a;
+  border-radius: 8px;
+  background: #0e0e0e;
+  color: #ffffff;
+  font: inherit;
+}
+
+.content-form textarea {
+  resize: vertical;
+}
+
+.account-login-form input:focus,
+.content-form input:focus,
+.content-form textarea:focus {
+  border-color: #ff6b00;
+  outline: 2px solid rgba(255, 107, 0, 0.25);
+}
+
+.account-primary-btn {
+  min-height: 2.7rem;
+  padding: 0.65rem 1rem;
+  border: 0;
+  border-radius: 8px;
+  background: #ff6b00;
+  color: #ffffff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+
+.account-primary-btn:hover:not(:disabled) {
+  background: #e05e00;
+}
+
+.account-primary-btn:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.account-secondary-btn,
+.content-delete-btn {
+  min-height: 2.5rem;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid #454545;
+  border-radius: 8px;
+  background: #252525;
+  color: #eeeeee;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+}
+
+.account-secondary-btn:hover:not(:disabled) {
+  background: #333333;
+}
+
+.content-delete-btn {
+  border-color: #743434;
+  background: #421f1f;
+  color: #ffcaca;
+}
+
+.content-delete-btn:hover:not(:disabled) {
+  background: #612626;
+}
+
+.account-dialog button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.account-feedback {
+  min-height: 1.4rem;
+  margin: 0 !important;
+  color: #ffb078 !important;
+  font-size: 0.9rem !important;
+}
+
+.account-feedback.is-error {
+  color: #ff8c8c !important;
+}
+
+.admin-tabs {
+  display: flex;
+  gap: 0.5rem;
+  border-bottom: 1px solid #333333;
+}
+
+.admin-tab {
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: #c8c8c8;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+}
+
+.admin-tab.is-active {
+  border-bottom-color: #ff6b00;
+  color: #ffffff;
+}
+
+.content-panel {
+  padding-top: 1.25rem;
+}
+
+.content-manager-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: start;
+  gap: 1.5rem;
+}
+
+.content-form {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.content-form h3 {
+  margin: 0 0 0.25rem;
+  color: #ffffff;
+}
+
+.content-form label {
+  color: #e6e6e6;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.content-form-actions,
+.content-item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.content-status {
+  min-height: 1.3rem;
+  margin: 0 !important;
+  color: #c8c8c8;
+  font-size: 0.9rem !important;
+}
+
+.content-status.is-error {
+  color: #ff8c8c;
+}
+
+.content-list {
+  display: grid;
+  gap: 0.6rem;
+  max-height: 34rem;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.content-list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid #333333;
+  border-radius: 8px;
+  background: #101010;
+  color: #eeeeee;
+}
+
+.content-list-item strong {
+  overflow-wrap: anywhere;
+}
+
+.account-dialog button:focus-visible,
+.account-btn:focus-visible {
+  outline: 2px solid #ff9a4d;
+  outline-offset: 3px;
+}
+
+@media (max-width: 700px) {
+  .account-dialog-panel {
+    padding: 1.5rem;
+  }
+
+  .account-workspace-header {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .content-manager-grid {
+    grid-template-columns: 1fr;
   }
 }

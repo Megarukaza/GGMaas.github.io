@@ -7,12 +7,15 @@
 
     <link rel="stylesheet" href="css/styles.css" />
 
-    <script src="js/lazyLoading.js" defer></script>
-    <script src="js/form.js" defer></script>
-    <script src="js/projects-data.js" defer></script>
-    <script src="js/blog-data.js" defer></script>
-    <script src="js/github_rest_API.js" defer></script>
-    <script src="js/visitor_info_API.js" defer></script>
+    <script src="js/config/config.js" defer></script>
+    <script src="js/ui/lazyLoading.js" defer></script>
+    <script src="js/ui/form.js" defer></script>
+    <script src="js/admin/content-manager.js" defer></script>
+    <script src="js/account/account.js" defer></script>
+    <script src="js/projects/projects-data.js" defer></script>
+    <script src="js/blog/blog-data.js" defer></script>
+    <script src="js/api/github_rest_API.js" defer></script>
+    <script src="js/api/visitor_info_API.js" defer></script>
   </head>
 
   <body>
@@ -30,6 +33,23 @@
             alt="Homepage gif depicting JS"
           />
           <a href="#contact-form" class="contact-btn">Contact Me</a>
+          <button
+            type="button"
+            class="account-btn"
+            id="account-button"
+            aria-label="Open account login"
+            aria-haspopup="dialog"
+            aria-controls="account-dialog"
+            aria-expanded="false"
+            title="Account"
+            disabled
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="8" r="3.5"></circle>
+              <path d="M5 20c.5-3.5 3.2-5.5 7-5.5s6.5 2 7 5.5"></path>
+            </svg>
+          </button>
+          <span id="account-load-feedback" role="status" aria-live="polite"></span>
         </div>
 
         <div class="homepage-outerbox">
@@ -113,9 +133,7 @@
 
         <div class="cta-wrapper">
           <p>Want to see more of my personal life? Click this button!</p>
-          <a href="html/personal-page.html" class="cta-button"
-            >More About Me</a
-          >
+          <a href="html/personal-page.html" class="cta-button">More About Me</a>
         </div>
       </section>
 
@@ -216,6 +234,8 @@
         </form>
       </section>
     </main>
+
+    <div id="account-dialog-host"></div>
 
     <footer class="footer">2026</footer>
   </body>

@@ -1,0 +1,192 @@
+<dialog
+  class="account-dialog"
+  id="account-dialog"
+  aria-labelledby="account-dialog-title"
+>
+  <div class="account-dialog-panel">
+    <button
+      type="button"
+      class="account-close-btn"
+      id="account-close-button"
+      aria-label="Close account window"
+    >
+      &times;
+    </button>
+
+    <section id="account-login-view">
+      <h2 id="account-dialog-title">Sign in</h2>
+      <form class="account-login-form" id="account-login-form">
+        <label for="account-email">Email</label>
+        <input
+          id="account-email"
+          name="email"
+          type="email"
+          autocomplete="username"
+          required
+        />
+
+        <label for="account-password">Password</label>
+        <input
+          id="account-password"
+          name="password"
+          type="password"
+          autocomplete="current-password"
+          required
+        />
+
+        <p
+          class="account-feedback"
+          id="account-login-feedback"
+          role="status"
+          aria-live="polite"
+        ></p>
+        <button
+          type="submit"
+          class="account-primary-btn"
+          id="account-login-submit"
+        >
+          Log in
+        </button>
+      </form>
+    </section>
+
+    <section id="account-workspace-view" hidden>
+      <div class="account-workspace-header">
+        <h2 id="account-workspace-title">Content manager</h2>
+        <p id="account-workspace-message" role="status" aria-live="polite"></p>
+        <button
+          type="button"
+          class="account-secondary-btn"
+          id="account-logout-button"
+        >
+          Log out
+        </button>
+      </div>
+
+      <div id="content-admin" hidden>
+        <div class="admin-tabs" role="tablist" aria-label="Content type">
+          <button
+            type="button"
+            class="admin-tab is-active"
+            id="blogposts-tab"
+            role="tab"
+            aria-selected="true"
+            aria-controls="blogposts-panel"
+            data-content-tab="blogposts"
+          >
+            Blogposts
+          </button>
+          <button
+            type="button"
+            class="admin-tab"
+            id="projects-tab"
+            role="tab"
+            aria-selected="false"
+            aria-controls="projects-panel"
+            data-content-tab="projects"
+          >
+            Projects
+          </button>
+        </div>
+
+        <section
+          class="content-panel"
+          id="blogposts-panel"
+          role="tabpanel"
+          aria-labelledby="blogposts-tab"
+        >
+          <div class="content-manager-grid">
+            <form class="content-form" id="blogpost-form">
+              <h3 id="blogpost-form-title">Add blogpost</h3>
+              <label for="blogpost-title">Title</label>
+              <input id="blogpost-title" name="title" required />
+              <label for="blogpost-description">Description</label>
+              <textarea
+                id="blogpost-description"
+                name="description"
+                rows="4"
+                required
+              ></textarea>
+              <div class="content-form-actions">
+                <button class="account-primary-btn" type="submit">
+                  Save blogpost
+                </button>
+                <button
+                  class="account-secondary-btn"
+                  type="button"
+                  data-cancel-edit="blogposts"
+                  hidden
+                >
+                  Cancel
+                </button>
+              </div>
+              <p
+                class="content-status"
+                id="blogpost-status"
+                role="status"
+                aria-live="polite"
+              ></p>
+            </form>
+            <ul class="content-list" id="blogpost-list" aria-label="Blogposts"></ul>
+          </div>
+        </section>
+
+        <section
+          class="content-panel"
+          id="projects-panel"
+          role="tabpanel"
+          aria-labelledby="projects-tab"
+          hidden
+        >
+          <div class="content-manager-grid">
+            <form class="content-form" id="project-form">
+              <h3 id="project-form-title">Add project</h3>
+              <label for="project-name">Name</label>
+              <input id="project-name" name="name" required />
+              <label for="project-description">Description</label>
+              <textarea
+                id="project-description"
+                name="description"
+                rows="3"
+              ></textarea>
+              <label for="project-image">Image filename</label>
+              <input id="project-image" name="img" />
+              <label for="project-link">Link</label>
+              <input id="project-link" name="link" type="url" />
+              <label for="project-year">Year</label>
+              <input
+                id="project-year"
+                name="year"
+                type="number"
+                min="1900"
+                max="2200"
+                step="1"
+                required
+              />
+              <div class="content-form-actions">
+                <button class="account-primary-btn" type="submit">
+                  Save project
+                </button>
+                <button
+                  class="account-secondary-btn"
+                  type="button"
+                  data-cancel-edit="projects"
+                  hidden
+                >
+                  Cancel
+                </button>
+              </div>
+              <p
+                class="content-status"
+                id="project-status"
+                role="status"
+                aria-live="polite"
+              ></p>
+            </form>
+            <ul class="content-list" id="project-list" aria-label="Projects"></ul>
+          </div>
+        </section>
+      </div>
+    </section>
+  </div>
+</dialog>
