@@ -1,0 +1,40 @@
+@import "../css/styles.css";
+
+.github-grid {
+  display: grid;
+}
+
+.account-column {
+  min-width: 0;
+}
+
+.visitor-widget-ip {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+
+.randomize-btn {
+  margin-left: 0.5rem;
+}
+
+.years-wrapper > p,
+.blog-timeline > p {
+  color: #ccc;
+}
+
+.contact-form .post-wrapper .success {
+  color: #8cda91;
+}
+
+.contact-form .post-wrapper .error {
+  color: #ff8c8c;
+}
+
+@media (max-width: 700px) {
+  .github-grid {
+    grid-template-columns: 1fr;
+  }
+}

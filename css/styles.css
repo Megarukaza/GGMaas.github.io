@@ -279,8 +279,9 @@ img {
   align-items: center;
   gap: 0.9rem;
   min-width: 0;
+  min-height: 88px;
   margin-bottom: 0.25rem;
-  padding-bottom: 1rem;
+  padding: 1rem 0;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
@@ -702,6 +703,7 @@ img {
 
 .years-wrapper {
   width: 100%;
+  max-width: 1000px;
   margin: 0 auto;
 }
 
