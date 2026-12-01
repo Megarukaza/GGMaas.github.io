@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
+import { contactFormEndpoint, sendContactMessage } from '../../services/contact'
 
 export default function ContactSection() {
   const [feedback, setFeedback] = useState('Send your message, ask me anything!')
@@ -29,12 +30,7 @@ export default function ContactSection() {
     setFeedback('Sending message...')
     setFeedbackType('')
     try {
-      const response = await fetch(form.action, {
-        method: 'POST',
-        body: formData,
-        headers: { Accept: 'application/json' },
-      })
-      if (!response.ok) throw new Error(`Contact submission failed (${response.status}).`)
+      await sendContactMessage(formData)
       setFeedback('Message successfully sent! Thank you!')
       setFeedbackType('success')
       form.reset()
@@ -53,7 +49,7 @@ export default function ContactSection() {
         className="contact-form"
         id="contact-form"
         aria-labelledby="contact-form-heading"
-        action="https://formspree.io/f/moevpnlg"
+        action={contactFormEndpoint}
         method="post"
         onSubmit={(event) => void submitContact(event)}
       >

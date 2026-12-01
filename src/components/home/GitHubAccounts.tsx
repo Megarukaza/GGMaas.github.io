@@ -49,10 +49,10 @@ export default function GitHubAccounts() {
   return (
     <section className="github-section">
       <div className="github-intro">
-        <h2>Welcome</h2>
+        <h2>My GitHub projects</h2>
         <p>
-          These are my personal and school accounts. Visit a repository
-          to explore one of my recent projects.
+          Browse my personal and school GitHub accounts. Select a repository
+          to open that project on GitHub.
         </p>
       </div>
       <div className="github-grid" id="github-container">
@@ -74,7 +74,7 @@ export default function GitHubAccounts() {
               <div className="repo-card" key={repo.id}>
                 <h4>{repo.name}</h4>
                 <a href={repo.html_url} target="_blank" rel="noopener noreferrer">
-                  Look here →
+                  View on GitHub →
                 </a>
               </div>
             ))}

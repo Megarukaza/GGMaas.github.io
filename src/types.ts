@@ -34,12 +34,6 @@ export type GitHubAccount = {
   username: string
 }
 
-export type VisitorInfo = {
-  ip: string
-  city: string
-  country_name: string
-}
-
 export type Account = {
   email: string
   roles: string[]

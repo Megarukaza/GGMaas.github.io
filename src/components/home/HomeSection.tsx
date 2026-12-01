@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import heroImage from '../../../img/Homepage1.jpg'
 import heroGif from '../../../img/Homepage1.gif'
 import GitHubAccounts from './GitHubAccounts'
-import VisitorWidget from './VisitorWidget'
 
 type Props = {
   accountDialogOpen: boolean
@@ -51,7 +50,7 @@ export default function HomeSection({ accountDialogOpen, onAccountClick }: Props
         <div className="homepage-box">
           <GitHubAccounts />
           <div className="homepage-sidebar">
-            <nav className="nav-section">
+            <nav className="nav-section" aria-label="Explore my portfolio">
               <h2>Explore my portfolio</h2>
               <ul>
                 <li><a href="#about-me" className="orange-link">About me</a></li>
@@ -59,7 +58,6 @@ export default function HomeSection({ accountDialogOpen, onAccountClick }: Props
                 <li><a href="#blog" className="orange-link">Blog</a></li>
               </ul>
             </nav>
-            <VisitorWidget />
           </div>
         </div>
       </div>
