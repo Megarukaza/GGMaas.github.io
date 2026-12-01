@@ -1,22 +1,9 @@
 import type { Account, Blogpost, BlogpostPayload, Project, ProjectPayload } from './types'
+import { ApiError, createApiError } from './errorHandling'
+
+export { ApiError } from './errorHandling'
 
 const apiBaseUrl = import.meta.env.VITE_API_BASE_URL ?? 'https://localhost:7279/api'
-
-export class ApiError extends Error {
-  constructor(message: string, public readonly status: number) {
-    super(message)
-    this.name = 'ApiError'
-  }
-}
-
-async function getErrorMessage(response: Response): Promise<string> {
-  try {
-    const problem = await response.json() as { title?: string; detail?: string }
-    return problem.title || problem.detail || `Request failed (${response.status}).`
-  } catch {
-    return `Request failed (${response.status}).`
-  }
-}
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${apiBaseUrl}${path}`, {
@@ -25,7 +12,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   })
 
   if (!response.ok) {
-    throw new ApiError(await getErrorMessage(response), response.status)
+    throw await createApiError(response)
   }
 
   if (response.status === 204) {
@@ -68,6 +55,25 @@ export function login(email: string, password: string): Promise<void> {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email, password }),
+  })
+}
+
+export type RegistrationPayload = {
+  email: string
+  password: string
+  name?: string
+}
+
+export type RegistrationResult = {
+  id: string
+  email: string
+}
+
+export function register(payload: RegistrationPayload): Promise<RegistrationResult> {
+  return request<RegistrationResult>('/Auth/register', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
   })
 }
 

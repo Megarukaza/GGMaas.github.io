@@ -7,12 +7,18 @@ import {
   getProjects,
   login,
   logout,
+  register,
   saveBlogpost,
   saveProject,
 } from '../../api'
+import { getErrorMessage } from '../../errorHandling'
 import type { Account, Blogpost, ContentKind, Project } from '../../types'
 
 type Props = {
+  account: Account | null
+  accountLoading: boolean
+  accountError: string
+  onAccountChange: (account: Account | null) => void
   onClose: () => void
   onContentChanged: () => Promise<void>
 }
@@ -40,10 +46,6 @@ const emptyProject: ProjectForm = {
 
 const emptyBlogpost: BlogpostForm = { title: '', description: '' }
 
-function errorMessage(error: unknown, fallback: string): string {
-  return error instanceof Error ? error.message : fallback
-}
-
 function AdminManager({ onContentChanged }: { onContentChanged: Props['onContentChanged'] }) {
   const [activeTab, setActiveTab] = useState<ContentKind>('blogposts')
   const [blogposts, setBlogposts] = useState<Blogpost[]>([])
@@ -69,7 +71,7 @@ function AdminManager({ onContentChanged }: { onContentChanged: Props['onContent
       return true
     } catch (error) {
       console.error(`Could not load ${kind}:`, error)
-      setStatus(errorMessage(error, `Could not load ${kind}.`))
+      setStatus(getErrorMessage(error, `Could not load ${kind}.`))
       setStatusIsError(true)
       return false
     }
@@ -123,7 +125,7 @@ function AdminManager({ onContentChanged }: { onContentChanged: Props['onContent
       setStatusIsError(!refreshed)
     } catch (error) {
       console.error('Could not save blogpost:', error)
-      setStatus(errorMessage(error, 'Could not save blogpost.'))
+      setStatus(getErrorMessage(error, 'Could not save blogpost.'))
       setStatusIsError(true)
     } finally {
       setSaving(false)
@@ -153,7 +155,7 @@ function AdminManager({ onContentChanged }: { onContentChanged: Props['onContent
       setStatusIsError(!refreshed)
     } catch (error) {
       console.error('Could not save project:', error)
-      setStatus(errorMessage(error, 'Could not save project.'))
+      setStatus(getErrorMessage(error, 'Could not save project.'))
       setStatusIsError(true)
     } finally {
       setSaving(false)
@@ -176,7 +178,7 @@ function AdminManager({ onContentChanged }: { onContentChanged: Props['onContent
       setStatusIsError(!refreshed)
     } catch (error) {
       console.error(`Could not delete ${kind}:`, error)
-      setStatus(errorMessage(error, `Could not delete ${kind}.`))
+      setStatus(getErrorMessage(error, `Could not delete ${kind}.`))
       setStatusIsError(true)
     } finally {
       setDeletingId(null)
@@ -377,12 +379,21 @@ function AdminManager({ onContentChanged }: { onContentChanged: Props['onContent
   )
 }
 
-export default function AccountDialog({ onClose, onContentChanged }: Props) {
+export default function AccountDialog({
+  account,
+  accountLoading,
+  accountError,
+  onAccountChange,
+  onClose,
+  onContentChanged,
+}: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null)
-  const [account, setAccount] = useState<Account | null>(null)
-  const [checkingAccount, setCheckingAccount] = useState(true)
   const [loginFeedback, setLoginFeedback] = useState('')
   const [loginIsError, setLoginIsError] = useState(false)
+  const [loginKind, setLoginKind] = useState<'guest' | 'admin' | null>(null)
+  const [registrationFeedback, setRegistrationFeedback] = useState('')
+  const [registrationIsError, setRegistrationIsError] = useState(false)
+  const [registrationPending, setRegistrationPending] = useState(false)
   const [loginPending, setLoginPending] = useState(false)
   const [logoutPending, setLogoutPending] = useState(false)
   const [workspaceMessage, setWorkspaceMessage] = useState('')
@@ -392,33 +403,17 @@ export default function AccountDialog({ onClose, onContentChanged }: Props) {
     if (!dialog) return
     dialog.showModal()
 
-    let active = true
-    getCurrentAccount()
-      .then((currentAccount) => {
-        if (active) setAccount(currentAccount)
-      })
-      .catch((error: unknown) => {
-        console.error('Could not check the current portfolio account:', error)
-        if (active) {
-          setLoginFeedback('Could not connect to the portfolio API. Make sure the backend is running.')
-          setLoginIsError(true)
-        }
-      })
-      .finally(() => {
-        if (active) setCheckingAccount(false)
-      })
-
     return () => {
-      active = false
       if (dialog.open) dialog.close()
     }
   }, [])
 
-  async function submitLogin(event: FormEvent<HTMLFormElement>) {
+  async function submitLogin(event: FormEvent<HTMLFormElement>, kind: 'guest' | 'admin') {
     event.preventDefault()
     const formData = new FormData(event.currentTarget)
     const email = String(formData.get('email') ?? '')
     const password = String(formData.get('password') ?? '')
+    setLoginKind(kind)
     setLoginPending(true)
     setLoginFeedback('Signing in…')
     setLoginIsError(false)
@@ -426,14 +421,40 @@ export default function AccountDialog({ onClose, onContentChanged }: Props) {
       await login(email, password)
       const currentAccount = await getCurrentAccount()
       if (!currentAccount) throw new Error('Login succeeded, but the account session could not be loaded.')
-      setAccount(currentAccount)
+      onAccountChange(currentAccount)
       setLoginFeedback('')
     } catch (error) {
       console.error('Portfolio login failed:', error)
-      setLoginFeedback(errorMessage(error, 'Could not connect to the portfolio API.'))
+      setLoginFeedback(getErrorMessage(error, 'Could not connect to the portfolio API.'))
       setLoginIsError(true)
     } finally {
       setLoginPending(false)
+    }
+  }
+
+  async function submitRegistration(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const form = event.currentTarget
+    const formData = new FormData(form)
+    const name = String(formData.get('name') ?? '').trim()
+    const email = String(formData.get('email') ?? '').trim()
+    const password = String(formData.get('password') ?? '')
+    setRegistrationPending(true)
+    setRegistrationFeedback('Creating guest account…')
+    setRegistrationIsError(false)
+    try {
+      await register({
+        email,
+        password,
+        ...(name ? { name } : {}),
+      })
+      setRegistrationFeedback('Guest account created. You can now sign in.')
+    } catch (error) {
+      console.error('Guest account registration failed:', error)
+      setRegistrationFeedback(getErrorMessage(error, 'Could not create a guest account.'))
+      setRegistrationIsError(true)
+    } finally {
+      setRegistrationPending(false)
     }
   }
 
@@ -442,12 +463,12 @@ export default function AccountDialog({ onClose, onContentChanged }: Props) {
     setWorkspaceMessage('')
     try {
       await logout()
-      setAccount(null)
+      onAccountChange(null)
       setLoginFeedback('You are now logged out.')
       setLoginIsError(false)
     } catch (error) {
       console.error('Portfolio logout failed:', error)
-      setWorkspaceMessage(errorMessage(error, 'Could not log out.'))
+      setWorkspaceMessage(getErrorMessage(error, 'Could not log out.'))
     } finally {
       setLogoutPending(false)
     }
@@ -487,38 +508,145 @@ export default function AccountDialog({ onClose, onContentChanged }: Props) {
         {!account ? (
           <section id="account-login-view">
             <h2 id="account-dialog-title">Sign in</h2>
-            <form className="account-login-form" onSubmit={(event) => void submitLogin(event)}>
-              <label htmlFor="account-email">Email</label>
-              <input
-                id="account-email"
-                name="email"
-                type="email"
-                autoComplete="username"
-                required
-              />
-              <label htmlFor="account-password">Password</label>
-              <input
-                id="account-password"
-                name="password"
-                type="password"
-                autoComplete="current-password"
-                required
-              />
-              <p
-                className={`account-feedback${loginIsError ? ' is-error' : ''}`}
-                role="status"
-                aria-live="polite"
-              >
-                {checkingAccount ? 'Checking sign-in…' : loginFeedback}
-              </p>
-              <button
-                type="submit"
-                className="account-primary-btn"
-                disabled={checkingAccount || loginPending}
-              >
-                {loginPending ? 'Signing in…' : 'Log in'}
-              </button>
-            </form>
+            <p
+              className={`account-feedback account-auth-status${accountError ? ' is-error' : ''}`}
+              role="status"
+              aria-live="polite"
+            >
+              {accountLoading ? 'Checking your sign-in status…' : accountError}
+            </p>
+            <div className="account-auth-columns">
+              <section className="account-auth-panel" aria-labelledby="guest-account-heading">
+                <h3 id="guest-account-heading">Guest</h3>
+                <p>Register or sign in as a guest. Guest accounts cannot manage projects or blog posts.</p>
+
+                <form
+                  className="account-login-form"
+                  onSubmit={(event) => void submitLogin(event, 'guest')}
+                >
+                  <h4>Already have a guest account?</h4>
+                  <label htmlFor="guest-login-email">Email</label>
+                  <input
+                    id="guest-login-email"
+                    name="email"
+                    type="email"
+                    autoComplete="username"
+                    required
+                  />
+                  <label htmlFor="guest-login-password">Password</label>
+                  <input
+                    id="guest-login-password"
+                    name="password"
+                    type="password"
+                    autoComplete="current-password"
+                    required
+                  />
+                  {loginKind === 'guest' && (
+                    <p
+                      className={`account-feedback${loginIsError ? ' is-error' : ''}`}
+                      role="status"
+                      aria-live="polite"
+                    >
+                      {loginFeedback}
+                    </p>
+                  )}
+                  <button
+                    type="submit"
+                    className="account-primary-btn"
+                    disabled={accountLoading || loginPending || registrationPending}
+                  >
+                    {loginPending && loginKind === 'guest' ? 'Signing in…' : 'Log in as guest'}
+                  </button>
+                </form>
+
+                <div className="account-form-divider"><span>or register</span></div>
+
+                <form className="account-login-form" onSubmit={(event) => void submitRegistration(event)}>
+                  <h4>Create a guest account</h4>
+                  <label htmlFor="guest-register-name">Name (optional)</label>
+                  <input
+                    id="guest-register-name"
+                    name="name"
+                    autoComplete="name"
+                  />
+                  <label htmlFor="guest-register-email">Email</label>
+                  <input
+                    id="guest-register-email"
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    required
+                  />
+                  <label htmlFor="guest-register-password">Password</label>
+                  <input
+                    id="guest-register-password"
+                    name="password"
+                    type="password"
+                    autoComplete="new-password"
+                    minLength={6}
+                    required
+                  />
+                  <p
+                    className={`account-feedback${registrationIsError ? ' is-error' : ''}`}
+                    role="status"
+                    aria-live="polite"
+                  >
+                    {registrationFeedback}
+                  </p>
+                  <button
+                    type="submit"
+                    className="account-primary-btn"
+                    disabled={accountLoading || loginPending || registrationPending}
+                  >
+                    {registrationPending ? 'Creating account…' : 'Register as guest'}
+                  </button>
+                </form>
+              </section>
+
+              <div className="account-auth-divider" aria-hidden="true" />
+
+              <section className="account-auth-panel" aria-labelledby="admin-account-heading">
+                <h3 id="admin-account-heading">Editor / Admin</h3>
+                <p>Sign in with an existing account that has content-management access.</p>
+                <form
+                  className="account-login-form"
+                  onSubmit={(event) => void submitLogin(event, 'admin')}
+                >
+                  <label htmlFor="admin-account-email">Email</label>
+                  <input
+                    id="admin-account-email"
+                    name="email"
+                    type="email"
+                    autoComplete="username"
+                    required
+                  />
+                  <label htmlFor="admin-account-password">Password</label>
+                  <input
+                    id="admin-account-password"
+                    name="password"
+                    type="password"
+                    autoComplete="current-password"
+                    required
+                  />
+                  {loginKind === 'admin' && (
+                    <p
+                      className={`account-feedback${loginIsError ? ' is-error' : ''}`}
+                      role="status"
+                      aria-live="polite"
+                    >
+                      {loginFeedback}
+                    </p>
+                  )}
+                  <button
+                    type="submit"
+                    className="account-primary-btn"
+                    disabled={accountLoading || loginPending || registrationPending}
+                  >
+                    {loginPending && loginKind === 'admin' ? 'Signing in…' : 'Log in'}
+                  </button>
+                </form>
+              </section>
+            </div>
           </section>
         ) : (
           <section id="account-workspace-view">
@@ -529,7 +657,7 @@ export default function AccountDialog({ onClose, onContentChanged }: Props) {
               <p id="account-workspace-message" role="status" aria-live="polite">
                 {workspaceMessage || (canManageContent
                   ? `Signed in as ${account.email}.`
-                  : 'This account does not have content access.')}
+                  : 'This account does not have content-management permissions.')}
               </p>
               <button
                 type="button"

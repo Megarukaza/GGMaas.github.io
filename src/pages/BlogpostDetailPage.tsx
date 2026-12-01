@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ApiError, getBlogpost } from '../api'
+import { getErrorMessage } from '../errorHandling'
 import type { Blogpost } from '../types'
 
 export default function BlogpostDetailPage() {
@@ -32,7 +33,7 @@ export default function BlogpostDetailPage() {
           return
         }
         console.error('Could not load blog post details:', error)
-        setStatus('Could not load this blog post. Make sure the portfolio API is running.')
+        setStatus(getErrorMessage(error, 'Could not load this blog post. Make sure the portfolio API is running.'))
       })
 
     return () => { active = false }

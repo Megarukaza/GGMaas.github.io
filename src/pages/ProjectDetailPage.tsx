@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ApiError, getProject } from '../api'
+import { getErrorMessage } from '../errorHandling'
 import type { Project } from '../types'
 import { getProjectImage } from '../utils/projects'
 import { safeExternalUrl } from '../utils/urls'
@@ -34,7 +35,7 @@ export default function ProjectDetailPage() {
           return
         }
         console.error('Could not load project details:', error)
-        setStatus('Could not load this project. Make sure the portfolio API is running.')
+        setStatus(getErrorMessage(error, 'Could not load this project. Make sure the portfolio API is running.'))
       })
 
     return () => { active = false }

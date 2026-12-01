@@ -28,9 +28,14 @@
 
 .homepage-outerbox {
   min-height: calc(100vh - 5rem);
-  background:
-    radial-gradient(ellipse at center, rgba(255, 107, 0, 0.06), transparent 65%),
-    transparent;
+  background-image:
+    radial-gradient(circle at center, transparent 70%, #0d0d0d 100%),
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 3px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 3px);
+  background-size:
+    100% 100%,
+    35px 35px,
+    35px 35px;
 }
 
 .homepage-box {
@@ -103,6 +108,61 @@
 .nav-section a:focus-visible {
   outline: 2px solid #ff8a3d;
   outline-offset: 2px;
+}
+
+.account-auth-status {
+  min-height: 1.4rem;
+  margin-bottom: 0.75rem !important;
+}
+
+.account-auth-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+.account-auth-panel {
+  min-width: 0;
+}
+
+.account-auth-panel h3 {
+  margin-bottom: 0.5rem;
+  color: #fff;
+  font-size: 1.15rem;
+}
+
+.account-auth-panel > p {
+  font-size: 0.88rem !important;
+}
+
+.account-auth-panel .account-login-form h4 {
+  margin: 0.35rem 0 0.15rem;
+  color: #ffb078;
+  font-size: 0.9rem;
+}
+
+.account-form-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1.2rem 0;
+  color: #999;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.account-form-divider::before,
+.account-form-divider::after {
+  flex: 1;
+  height: 1px;
+  background: #333;
+  content: "";
+}
+
+.account-auth-divider {
+  background: #3a3a3a;
 }
 
 #about-me {
@@ -421,6 +481,15 @@
 }
 
 @media (max-width: 700px) {
+  .account-auth-columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+
+  .account-auth-divider {
+    height: 1px;
+  }
+
   .homepage-header {
     width: 100%;
     padding: 1rem 1.25rem;

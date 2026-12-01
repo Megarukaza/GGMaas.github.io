@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { getBlogposts, getProjects } from '../api'
+import { getErrorMessage } from '../errorHandling'
 import type { Blogpost, Project } from '../types'
 
 export default function usePortfolioContent() {
@@ -37,7 +38,7 @@ export default function usePortfolioContent() {
       } catch (error) {
         if (projectRequestId !== projectsRequestId.current) return
         console.error('Could not load portfolio projects:', error)
-        setProjectsError('Projects could not be loaded. Backend isnt running.')
+        setProjectsError(getErrorMessage(error, 'Projects could not be loaded.'))
       } finally {
         if (projectRequestId === projectsRequestId.current) setProjectsLoading(false)
       }
@@ -52,7 +53,7 @@ export default function usePortfolioContent() {
       } catch (error) {
         if (blogpostRequestId !== blogpostsRequestId.current) return
         console.error('Could not load portfolio blogposts:', error)
-        setBlogpostsError('Blogposts could not be loaded. Backend isnt running.')
+        setBlogpostsError(getErrorMessage(error, 'Blogposts could not be loaded.'))
       } finally {
         if (blogpostRequestId === blogpostsRequestId.current) setBlogpostsLoading(false)
       }
