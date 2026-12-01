@@ -39,8 +39,16 @@ export function getProjects(): Promise<Project[]> {
   return request<Project[]>('/Projects')
 }
 
+export function getProject(id: number): Promise<Project> {
+  return request<Project>(`/Projects/${id}`)
+}
+
 export function getBlogposts(): Promise<Blogpost[]> {
   return request<Blogpost[]>('/Blogposts')
+}
+
+export function getBlogpost(id: number): Promise<Blogpost> {
+  return request<Blogpost>(`/Blogposts/${id}`)
 }
 
 export async function getCurrentAccount(): Promise<Account | null> {

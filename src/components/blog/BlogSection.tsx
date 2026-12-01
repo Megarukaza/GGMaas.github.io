@@ -1,12 +1,15 @@
 import { useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import type { Blogpost, BlogSort } from '../../types'
 
 export default function BlogSection({
   blogposts,
   error,
+  showOverviewLink = true,
 }: {
   blogposts: Blogpost[]
   error: string
+  showOverviewLink?: boolean
 }) {
   const [sortBy, setSortBy] = useState<BlogSort>('date-desc')
   const sortedBlogposts = useMemo(() => {
@@ -19,7 +22,12 @@ export default function BlogSection({
 
   return (
     <section className="screen-container" id="blog">
-      <h2>Blog</h2>
+      <div className="section-heading">
+        <h2>Blog</h2>
+        {showOverviewLink && (
+          <Link className="overview-link" to="/blog">Open blog page</Link>
+        )}
+      </div>
       <div className="filter-wrapper">
         <label className="sort-label" htmlFor="blog-sort-select">Sort blog posts:</label>
         <select
@@ -47,7 +55,11 @@ export default function BlogSection({
                 key={blogpost.id}
               >
                 <span className="blog-date">{date}</span>
-                <h3>{blogpost.title}</h3>
+                <h3>
+                  <Link className="detail-link" to={`/blog/${blogpost.id}`}>
+                    {blogpost.title}
+                  </Link>
+                </h3>
                 <p>{blogpost.description}</p>
               </article>
             )

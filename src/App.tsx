@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Route, Routes } from 'react-router-dom'
 import AccountDialog from './components/account/AccountDialog'
 import AboutSection from './components/about/AboutSection'
 import BlogSection from './components/blog/BlogSection'
@@ -6,6 +7,11 @@ import ContactSection from './components/contact/ContactSection'
 import HomeSection from './components/home/HomeSection'
 import ProjectsSection from './components/projects/ProjectsSection'
 import PersonalPage from './pages/PersonalPage'
+import ProjectsPage from './pages/ProjectsPage'
+import BlogPage from './pages/BlogPage'
+import ProjectDetailPage from './pages/ProjectDetailPage'
+import BlogpostDetailPage from './pages/BlogpostDetailPage'
+import NotFoundPage from './pages/NotFoundPage'
 import { getBlogposts, getProjects } from './api'
 import type { Blogpost, Project } from './types'
 
@@ -15,7 +21,6 @@ export default function App() {
   const [projectsError, setProjectsError] = useState('')
   const [blogpostsError, setBlogpostsError] = useState('')
   const [accountDialogOpen, setAccountDialogOpen] = useState(false)
-  const [personalPage, setPersonalPage] = useState(window.location.hash === '#personal-page')
 
   const refreshPortfolioContent = useCallback(async () => {
     const [projectResult, blogResult] = await Promise.allSettled([getProjects(), getBlogposts()])
@@ -38,24 +43,41 @@ export default function App() {
 
   useEffect(() => {
     void refreshPortfolioContent()
-    const updateRoute = () => setPersonalPage(window.location.hash === '#personal-page')
-    window.addEventListener('hashchange', updateRoute)
-    return () => window.removeEventListener('hashchange', updateRoute)
   }, [refreshPortfolioContent])
-
-  if (personalPage) return <PersonalPage />
 
   return (
     <>
       <main>
-        <HomeSection
-          accountDialogOpen={accountDialogOpen}
-          onAccountClick={() => setAccountDialogOpen(true)}
-        />
-        <AboutSection />
-        <ProjectsSection projects={projects} error={projectsError} />
-        <BlogSection blogposts={blogposts} error={blogpostsError} />
-        <ContactSection />
+        <Routes>
+          <Route
+            path="/"
+            element={
+              <>
+                <HomeSection
+                  accountDialogOpen={accountDialogOpen}
+                  onAccountClick={() => setAccountDialogOpen(true)}
+                />
+                <AboutSection />
+                <ProjectsSection projects={projects} error={projectsError} />
+                <BlogSection blogposts={blogposts} error={blogpostsError} />
+                <ContactSection />
+              </>
+            }
+          />
+          <Route
+            path="/projects"
+            element={<ProjectsPage projects={projects} error={projectsError} />}
+          />
+          <Route path="/projects/:id" element={<ProjectDetailPage />} />
+          <Route
+            path="/blog"
+            element={<BlogPage blogposts={blogposts} error={blogpostsError} />}
+          />
+          <Route path="/blog/:id" element={<BlogpostDetailPage />} />
+          <Route path="/personal" element={<PersonalPage />} />
+          <Route path="/personal-page" element={<PersonalPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
       </main>
       <footer className="footer">2026</footer>
       {accountDialogOpen && (

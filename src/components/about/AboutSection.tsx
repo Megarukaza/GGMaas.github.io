@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom'
+
 export default function AboutSection() {
   return (
     <section className="screen-container" id="about-me">
@@ -29,7 +31,7 @@ export default function AboutSection() {
       </div>
       <div className="cta-wrapper">
         <p>Want to see more of my personal life? Click this button!</p>
-        <a href="#personal-page" className="cta-button">More About Me</a>
+        <Link to="/personal" className="cta-button">More About Me</Link>
       </div>
     </section>
   )

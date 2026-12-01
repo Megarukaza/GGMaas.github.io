@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import type { Project, ProjectSort } from '../../types'
 import { groupProjects, sortProjects } from '../../utils/projects'
 import ProjectCard from './ProjectCard'
@@ -6,9 +7,11 @@ import ProjectCard from './ProjectCard'
 export default function ProjectsSection({
   projects,
   error,
+  showOverviewLink = true,
 }: {
   projects: Project[]
   error: string
+  showOverviewLink?: boolean
 }) {
   const [sortBy, setSortBy] = useState<ProjectSort>('year-desc')
   const [randomSeed, setRandomSeed] = useState(0)
@@ -20,7 +23,12 @@ export default function ProjectsSection({
 
   return (
     <section className="screen-container" id="projects">
-      <h2>Projects</h2>
+      <div className="section-heading">
+        <h2>Projects</h2>
+        {showOverviewLink && (
+          <Link className="overview-link" to="/projects">Open projects page</Link>
+        )}
+      </div>
       <div className="filter-wrapper">
         <label className="sort-label" htmlFor="project-sort-select">Sort projects:</label>
         <select
