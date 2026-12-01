@@ -19,6 +19,8 @@ export default function AppRoutes() {
   const {
     projects,
     blogposts,
+    projectsLoading,
+    blogpostsLoading,
     projectsError,
     blogpostsError,
     refreshPortfolioContent,
@@ -37,20 +39,40 @@ export default function AppRoutes() {
                   onAccountClick={() => setAccountDialogOpen(true)}
                 />
                 <AboutSection projectCount={projects.length} />
-                <ProjectsSection projects={projects} error={projectsError} />
-                <BlogSection blogposts={blogposts} error={blogpostsError} />
+                <ProjectsSection
+                  projects={projects}
+                  isLoading={projectsLoading}
+                  error={projectsError}
+                />
+                <BlogSection
+                  blogposts={blogposts}
+                  isLoading={blogpostsLoading}
+                  error={blogpostsError}
+                />
                 <ContactSection />
               </>
             }
           />
           <Route
             path="/projects"
-            element={<ProjectsPage projects={projects} error={projectsError} />}
+            element={
+              <ProjectsPage
+                projects={projects}
+                isLoading={projectsLoading}
+                error={projectsError}
+              />
+            }
           />
           <Route path="/projects/:id" element={<ProjectDetailPage />} />
           <Route
             path="/blog"
-            element={<BlogPage blogposts={blogposts} error={blogpostsError} />}
+            element={
+              <BlogPage
+                blogposts={blogposts}
+                isLoading={blogpostsLoading}
+                error={blogpostsError}
+              />
+            }
           />
           <Route path="/blog/:id" element={<BlogpostDetailPage />} />
           <Route path="/personal" element={<PersonalPage />} />

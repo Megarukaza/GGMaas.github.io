@@ -6,10 +6,12 @@ import ProjectCard from './ProjectCard'
 
 export default function ProjectsSection({
   projects,
+  isLoading,
   error,
   showOverviewLink = true,
 }: {
   projects: Project[]
+  isLoading: boolean
   error: string
   showOverviewLink?: boolean
 }) {
@@ -53,9 +55,11 @@ export default function ProjectsSection({
           </button>
         )}
       </div>
-      <div className="years-wrapper" id="years-wrapper">
+      <div className="years-wrapper" id="years-wrapper" aria-busy={isLoading}>
         {error ? (
           <p role="status">{error}</p>
+        ) : isLoading && projects.length === 0 ? (
+          <p role="status">Loading projects...</p>
         ) : projects.length === 0 ? (
           <p>No projects yet.</p>
         ) : sortBy === 'random' ? (

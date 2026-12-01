@@ -4,10 +4,12 @@ import type { Blogpost, BlogSort } from '../../types'
 
 export default function BlogSection({
   blogposts,
+  isLoading,
   error,
   showOverviewLink = true,
 }: {
   blogposts: Blogpost[]
+  isLoading: boolean
   error: string
   showOverviewLink?: boolean
 }) {
@@ -40,9 +42,11 @@ export default function BlogSection({
           <option value="date-asc">Oldest</option>
         </select>
       </div>
-      <div className="blog-timeline" id="blog-timeline">
+      <div className="blog-timeline" id="blog-timeline" aria-busy={isLoading}>
         {error ? (
           <p role="status">{error}</p>
+        ) : isLoading && sortedBlogposts.length === 0 ? (
+          <p role="status">Loading blog posts...</p>
         ) : sortedBlogposts.length === 0 ? (
           <p>No blogposts yet.</p>
         ) : (
