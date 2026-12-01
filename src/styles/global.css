@@ -1,0 +1,143 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-snap-type: none;
+}
+
+body {
+  background:
+    radial-gradient(circle at 50% 0%, #2b1e0d 0%, #0d0d0d 70%),
+    radial-gradient(circle at 80% 60%, #2f1f0d 0%, #0d0d0d 50%);
+  background-attachment: fixed;
+  color: #e0e0e0;
+  font-family: Poppins, sans-serif;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+.screen-container {
+  position: relative;
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  background: transparent;
+}
+
+.screen-container h2 {
+  margin-bottom: 0;
+  font-size: 2.5em;
+  text-align: center;
+}
+
+.screen-container p {
+  margin-bottom: 30px;
+  color: #ccc;
+  font-size: 1.2em;
+  line-height: 1.6;
+}
+
+.content-box {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 40px;
+  border: 1px solid #2a2a2a;
+  border-radius: 12px;
+  background-color: #161616;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.sort-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 15px;
+  border-radius: 4px;
+  background-color: rgb(199, 74, 1);
+  color: #0d0d0d;
+  font-size: 1.2em;
+  font-weight: bold;
+  text-align: center;
+  text-decoration: none;
+}
+
+.sort-button:hover {
+  transform: translateY(-2px);
+  background-color: #f77314;
+  box-shadow: 0 6px 16px rgba(255, 107, 0, 0.35);
+}
+
+.cta-wrapper {
+  width: 50%;
+  margin-top: 40px;
+  padding: 20px;
+  background-color: #1f1d1d;
+  text-align: center;
+}
+
+.cta-button {
+  display: inline-block;
+  padding: 12px 30px;
+  border-radius: 8px;
+  background-color: goldenrod;
+  color: #0d0d0d;
+  font-size: 1.2em;
+  font-weight: bold;
+  text-decoration: none;
+  transition: all 0.3s ease;
+}
+
+.cta-button:hover {
+  transform: translateY(-3px) scale(1.05);
+  background-color: #ffcc00;
+  box-shadow: 0 8px 20px rgba(255, 204, 0, 0.5);
+}
+
+.scroll {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: goldenrod;
+  font-size: 0.8em;
+  animation: bounce 2s infinite;
+}
+
+.footer {
+  color: #888;
+  font-size: 0.8em;
+  text-align: center;
+}
+
+@media (max-width: 1023px) {
+  .screen-container {
+    padding: 60px 30px;
+  }
+}
+
+@media (max-width: 480px) {
+  .screen-container {
+    min-height: auto;
+    padding: 40px 15px;
+  }
+
+  .screen-container h2 {
+    font-size: 1.8em;
+  }
+}
