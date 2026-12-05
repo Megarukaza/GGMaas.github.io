@@ -9,7 +9,7 @@ import HomeSection from './components/home/HomeSection'
 import ProjectsSection from './components/projects/ProjectsSection'
 import usePortfolioContent from './hooks/usePortfolioContent'
 import { getErrorMessage } from './errorHandling'
-import type { Account } from './types'
+import type { Account, ContentKind } from './types'
 import BlogPage from './pages/BlogPage'
 import BlogpostDetailPage from './pages/BlogpostDetailPage'
 import NotFoundPage from './pages/NotFoundPage'
@@ -22,6 +22,10 @@ export default function AppRoutes() {
   const [account, setAccount] = useState<Account | null>(null)
   const [accountLoading, setAccountLoading] = useState(true)
   const [accountError, setAccountError] = useState('')
+  const [emptyPreviews, setEmptyPreviews] = useState<Record<ContentKind, boolean>>({
+    projects: false,
+    blogposts: false,
+  })
   const {
     projects,
     blogposts,
@@ -31,6 +35,12 @@ export default function AppRoutes() {
     blogpostsError,
     refreshPortfolioContent,
   } = usePortfolioContent()
+  const displayedProjects = emptyPreviews.projects ? [] : projects
+  const displayedBlogposts = emptyPreviews.blogposts ? [] : blogposts
+  const displayedProjectsLoading = emptyPreviews.projects ? false : projectsLoading
+  const displayedBlogpostsLoading = emptyPreviews.blogposts ? false : blogpostsLoading
+  const displayedProjectsError = emptyPreviews.projects ? '' : projectsError
+  const displayedBlogpostsError = emptyPreviews.blogposts ? '' : blogpostsError
 
   useEffect(() => {
     let active = true
@@ -53,6 +63,13 @@ export default function AppRoutes() {
   function updateAccount(nextAccount: Account | null) {
     setAccount(nextAccount)
     setAccountError('')
+    if (!nextAccount) {
+      setEmptyPreviews({ projects: false, blogposts: false })
+    }
+  }
+
+  function updateEmptyPreview(kind: ContentKind, enabled: boolean) {
+    setEmptyPreviews((current) => ({ ...current, [kind]: enabled }))
   }
 
   return (
@@ -67,16 +84,16 @@ export default function AppRoutes() {
                   accountDialogOpen={accountDialogOpen}
                   onAccountClick={() => setAccountDialogOpen(true)}
                 />
-                <AboutSection projectCount={projects.length} />
+                <AboutSection projectCount={displayedProjects.length} />
                 <ProjectsSection
-                  projects={projects}
-                  isLoading={projectsLoading}
-                  error={projectsError}
+                  projects={displayedProjects}
+                  isLoading={displayedProjectsLoading}
+                  error={displayedProjectsError}
                 />
                 <BlogSection
-                  blogposts={blogposts}
-                  isLoading={blogpostsLoading}
-                  error={blogpostsError}
+                  blogposts={displayedBlogposts}
+                  isLoading={displayedBlogpostsLoading}
+                  error={displayedBlogpostsError}
                 />
                 <ContactSection />
               </>
@@ -86,9 +103,9 @@ export default function AppRoutes() {
             path="/projects"
             element={
               <ProjectsPage
-                projects={projects}
-                isLoading={projectsLoading}
-                error={projectsError}
+                projects={displayedProjects}
+                isLoading={displayedProjectsLoading}
+                error={displayedProjectsError}
               />
             }
           />
@@ -97,9 +114,9 @@ export default function AppRoutes() {
             path="/blog"
             element={
               <BlogPage
-                blogposts={blogposts}
-                isLoading={blogpostsLoading}
-                error={blogpostsError}
+                blogposts={displayedBlogposts}
+                isLoading={displayedBlogpostsLoading}
+                error={displayedBlogpostsError}
               />
             }
           />
@@ -117,6 +134,8 @@ export default function AppRoutes() {
           onAccountChange={updateAccount}
           onClose={() => setAccountDialogOpen(false)}
           onContentChanged={refreshPortfolioContent}
+          emptyPreviews={emptyPreviews}
+          onEmptyPreviewChange={updateEmptyPreview}
         />
       )}
     </>

@@ -81,6 +81,14 @@ export function logout(): Promise<void> {
   return request<void>('/Auth/logout', { method: 'POST' })
 }
 
+export type AuthorizationDemoResponse = {
+  message: string
+}
+
+export function getAuthorizationDemo(): Promise<AuthorizationDemoResponse> {
+  return request<AuthorizationDemoResponse>('/Auth/authorization-demo')
+}
+
 export function saveProject(payload: ProjectPayload, id?: number): Promise<void> {
   return request<void>(id === undefined ? '/Projects' : `/Projects/${id}`, {
     method: id === undefined ? 'POST' : 'PUT',

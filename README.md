@@ -4,31 +4,28 @@ The portfolio frontend uses React, TypeScript, and Vite. Its existing CSS and im
 
 ## Run locally
 
-Start the backend and frontend in separate terminals.
-
-### 1. Start the backend API
-
-Make sure SQL Server LocalDB is installed and the connection string in the backend's `appsettings.json` points to your local database. From the portfolio workspace:
+From the portfolio workspace root, run:
 
 ```powershell
-cd .\Portfoliosite-Backend
+.\start-dev.bat
+```
+
+This opens the backend and frontend in separate terminal windows so their output stays visible. Open `http://localhost:5500` in your browser. Close each terminal window to stop its app.
+
+Before using the launcher for the first time, make sure:
+
+- The .NET 10 SDK and Node.js are installed.
+- SQL Server LocalDB is installed and the connection string in the backend's `appsettings.json` points to your local database.
+- Frontend dependencies have been installed once with `npm install` from `Portfoliosite-Frontend`.
+- The local database has been migrated. From the backend folder, run:
+
+```powershell
 dotnet ef database update
-dotnet run
 ```
 
 The API uses its HTTPS launch profile; Swagger is available at `https://localhost:7279`. Trust the local .NET development certificate if prompted.
 
-### 2. Start the React frontend
-
-In a second terminal, from the portfolio workspace:
-
-```powershell
-cd .\Portfoliosite-Frontend
-npm install
-npm run dev
-```
-
-Open `http://localhost:5500`. The frontend calls the API at `https://localhost:7279/api`; the dev server uses port `5500` to match the backend's local CORS settings. Override the API URL with `VITE_API_BASE_URL` if needed.
+The frontend calls the API at `https://localhost:7279/api`; the dev server uses port `5500` to match the backend's local CORS settings. Override the API URL with `VITE_API_BASE_URL` if needed.
 
 ## Pages
 

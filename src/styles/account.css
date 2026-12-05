@@ -81,6 +81,23 @@
   gap: 0.65rem;
 }
 
+.authorization-endpoint-test {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 0.25rem;
+}
+
+.authorization-endpoint-feedback {
+  min-height: 1.3rem;
+  margin: 0 !important;
+  color: #8cda91 !important;
+  font-size: 0.85rem !important;
+}
+
+.authorization-endpoint-feedback.is-error {
+  color: #ff8c8c !important;
+}
+
 .account-login-form label,
 .content-form label {
   color: #e6e6e6;
@@ -191,6 +208,25 @@
 .admin-tab.is-active {
   border-bottom-color: #ff6b00;
   color: #fff;
+}
+
+.empty-preview-controls {
+  display: grid;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+  padding: 1rem;
+  border: 1px solid #333;
+  border-radius: 8px;
+  background: #101010;
+}
+
+.empty-preview-controls h3 {
+  margin: 0;
+  color: #fff;
+}
+
+.empty-preview-controls p {
+  margin: 0;
 }
 
 .content-panel {

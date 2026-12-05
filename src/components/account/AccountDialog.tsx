@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import {
   deleteContent,
+  getAuthorizationDemo,
   getBlogposts,
   getCurrentAccount,
   getProjects,
@@ -10,17 +11,20 @@ import {
   register,
   saveBlogpost,
   saveProject,
+  ApiError,
 } from '../../api'
-import { getErrorMessage } from '../../errorHandling'
+import { apiStatusMeanings, getErrorMessage } from '../../errorHandling'
 import type { Account, Blogpost, ContentKind, Project } from '../../types'
 
 type Props = {
   account: Account | null
   accountLoading: boolean
   accountError: string
+  emptyPreviews: Record<ContentKind, boolean>
   onAccountChange: (account: Account | null) => void
   onClose: () => void
   onContentChanged: () => Promise<void>
+  onEmptyPreviewChange: (kind: ContentKind, enabled: boolean) => void
 }
 
 type ProjectForm = {
@@ -46,7 +50,15 @@ const emptyProject: ProjectForm = {
 
 const emptyBlogpost: BlogpostForm = { title: '', description: '' }
 
-function AdminManager({ onContentChanged }: { onContentChanged: Props['onContentChanged'] }) {
+function AdminManager({
+  emptyPreviews,
+  onContentChanged,
+  onEmptyPreviewChange,
+}: {
+  emptyPreviews: Props['emptyPreviews']
+  onContentChanged: Props['onContentChanged']
+  onEmptyPreviewChange: Props['onEmptyPreviewChange']
+}) {
   const [activeTab, setActiveTab] = useState<ContentKind>('blogposts')
   const [blogposts, setBlogposts] = useState<Blogpost[]>([])
   const [projects, setProjects] = useState<Project[]>([])
@@ -189,6 +201,33 @@ function AdminManager({ onContentChanged }: { onContentChanged: Props['onContent
 
   return (
     <div id="content-admin">
+      <section className="empty-preview-controls" aria-labelledby="empty-preview-heading">
+        <h3 id="empty-preview-heading">Preview empty lists</h3>
+        <p>These previews only hide items in this app. They do not change the database.</p>
+        <div className="content-form-actions">
+          <button
+            type="button"
+            className="account-secondary-btn"
+            aria-pressed={emptyPreviews.projects}
+            onClick={() => onEmptyPreviewChange('projects', !emptyPreviews.projects)}
+          >
+            {emptyPreviews.projects ? 'Restore projects list' : 'Preview empty projects list'}
+          </button>
+          <button
+            type="button"
+            className="account-secondary-btn"
+            aria-pressed={emptyPreviews.blogposts}
+            onClick={() => onEmptyPreviewChange('blogposts', !emptyPreviews.blogposts)}
+          >
+            {emptyPreviews.blogposts ? 'Restore blog list' : 'Preview empty blog list'}
+          </button>
+        </div>
+        <p className="content-status" role="status" aria-live="polite">
+          {emptyPreviews.projects || emptyPreviews.blogposts
+            ? 'Empty-list preview is active. Turn it off to show the actual list again.'
+            : 'Preview is off. Your saved content is unchanged.'}
+        </p>
+      </section>
       <div className="admin-tabs" role="tablist" aria-label="Content type">
         <button
           type="button"
@@ -379,13 +418,49 @@ function AdminManager({ onContentChanged }: { onContentChanged: Props['onContent
   )
 }
 
+function AuthorizationEndpointControl({
+  disabled,
+  feedback,
+  feedbackIsError,
+  pending,
+  onTest,
+}: {
+  disabled: boolean
+  feedback: string
+  feedbackIsError: boolean
+  pending: boolean
+  onTest: () => void
+}) {
+  return (
+    <div className="authorization-endpoint-test">
+      <button
+        type="button"
+        className="account-secondary-btn"
+        disabled={disabled || pending}
+        onClick={onTest}
+      >
+        {pending ? 'Testing endpoint…' : 'Test protected endpoint'}
+      </button>
+      <p
+        className={`authorization-endpoint-feedback${feedbackIsError ? ' is-error' : ''}`}
+        role="status"
+        aria-live="polite"
+      >
+        {feedback}
+      </p>
+    </div>
+  )
+}
+
 export default function AccountDialog({
   account,
   accountLoading,
   accountError,
+  emptyPreviews,
   onAccountChange,
   onClose,
   onContentChanged,
+  onEmptyPreviewChange,
 }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const [loginFeedback, setLoginFeedback] = useState('')
@@ -397,6 +472,9 @@ export default function AccountDialog({
   const [loginPending, setLoginPending] = useState(false)
   const [logoutPending, setLogoutPending] = useState(false)
   const [workspaceMessage, setWorkspaceMessage] = useState('')
+  const [authorizationTestPending, setAuthorizationTestPending] = useState(false)
+  const [authorizationTestFeedback, setAuthorizationTestFeedback] = useState('')
+  const [authorizationTestIsError, setAuthorizationTestIsError] = useState(false)
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -471,6 +549,30 @@ export default function AccountDialog({
       setWorkspaceMessage(getErrorMessage(error, 'Could not log out.'))
     } finally {
       setLogoutPending(false)
+    }
+  }
+
+  async function testAuthorizationEndpoint() {
+    setAuthorizationTestPending(true)
+    setAuthorizationTestFeedback('Checking the protected endpoint…')
+    setAuthorizationTestIsError(false)
+    try {
+      const result = await getAuthorizationDemo()
+      setAuthorizationTestFeedback(`HTTP 200 OK — ${result.message}`)
+    } catch (error) {
+      console.error('Authorization demo endpoint check failed:', error)
+      if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
+        setAuthorizationTestFeedback(
+          `HTTP ${error.status} — ${apiStatusMeanings[error.status]}`,
+        )
+      } else {
+        setAuthorizationTestFeedback(
+          getErrorMessage(error, 'Could not check the authorization endpoint.'),
+        )
+      }
+      setAuthorizationTestIsError(true)
+    } finally {
+      setAuthorizationTestPending(false)
     }
   }
 
@@ -644,6 +746,13 @@ export default function AccountDialog({
                   >
                     {loginPending && loginKind === 'admin' ? 'Signing in…' : 'Log in'}
                   </button>
+                  <AuthorizationEndpointControl
+                    disabled={accountLoading}
+                    feedback={authorizationTestFeedback}
+                    feedbackIsError={authorizationTestIsError}
+                    pending={authorizationTestPending}
+                    onTest={() => void testAuthorizationEndpoint()}
+                  />
                 </form>
               </section>
             </div>
@@ -668,8 +777,19 @@ export default function AccountDialog({
                 {logoutPending ? 'Logging out…' : 'Log out'}
               </button>
             </div>
+            <AuthorizationEndpointControl
+              disabled={accountLoading}
+              feedback={authorizationTestFeedback}
+              feedbackIsError={authorizationTestIsError}
+              pending={authorizationTestPending}
+              onTest={() => void testAuthorizationEndpoint()}
+            />
             {canManageContent && (
-              <AdminManager onContentChanged={onContentChanged} />
+              <AdminManager
+                emptyPreviews={emptyPreviews}
+                onContentChanged={onContentChanged}
+                onEmptyPreviewChange={onEmptyPreviewChange}
+              />
             )}
           </section>
         )}
