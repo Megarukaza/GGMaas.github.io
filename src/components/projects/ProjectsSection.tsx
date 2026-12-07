@@ -14,7 +14,9 @@ export default function ProjectsSection({
   isLoading: boolean
   error: string
   showOverviewLink?: boolean
-}) {
+})
+
+{
   const [sortBy, setSortBy] = useState<ProjectSort>('year-desc')
   const [randomSeed, setRandomSeed] = useState(0)
   const sortedProjects = useMemo(

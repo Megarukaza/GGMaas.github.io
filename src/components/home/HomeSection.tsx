@@ -25,7 +25,7 @@ export default function HomeSection({ accountDialogOpen, onAccountClick }: Props
         <img
           src={currentHero}
           id="homepage-gif"
-          alt="Animated JavaScript-themed portfolio artwork"
+          alt=" JavaScript logo"
         />
         <a href="#contact-form" className="contact-btn">Contact Me</a>
         <button

@@ -35,6 +35,7 @@ export default function AppRoutes() {
     blogpostsError,
     refreshPortfolioContent,
   } = usePortfolioContent()
+
   const displayedProjects = emptyPreviews.projects ? [] : projects
   const displayedBlogposts = emptyPreviews.blogposts ? [] : blogposts
   const displayedProjectsLoading = emptyPreviews.projects ? false : projectsLoading
