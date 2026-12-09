@@ -4,10 +4,42 @@ import { ApiError, createApiError } from './errorHandling'
 export { ApiError } from './errorHandling'
 
 const apiBaseUrl = import.meta.env.VITE_API_BASE_URL ?? 'https://localhost:7279/api'
+const antiforgeryHeaderName = 'X-XSRF-TOKEN'
+const antiforgeryCookieName = 'XSRF-TOKEN'
+
+async function getAntiforgeryToken(): Promise<string> {
+  const response = await fetch(`${apiBaseUrl}/antiforgery/token`, {
+    credentials: 'include',
+  })
+
+  if (!response.ok) {
+    throw await createApiError(response)
+  }
+
+  const cookiePrefix = `${antiforgeryCookieName}=`
+  const tokenCookie = document.cookie
+    .split(';')
+    .map((cookie) => cookie.trim())
+    .find((cookie) => cookie.startsWith(cookiePrefix))
+
+  if (!tokenCookie) {
+    throw new Error(`The server did not set the ${antiforgeryCookieName} cookie.`)
+  }
+
+  return decodeURIComponent(tokenCookie.slice(cookiePrefix.length))
+}
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const method = (init?.method ?? 'GET').toUpperCase()
+  const headers = new Headers(init?.headers)
+
+  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
+    headers.set(antiforgeryHeaderName, await getAntiforgeryToken())
+  }
+
   const response = await fetch(`${apiBaseUrl}${path}`, {
     ...init,
+    headers,
     credentials: 'include',
   })
 

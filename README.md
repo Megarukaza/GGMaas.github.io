@@ -15,7 +15,7 @@ This opens the backend and frontend in separate terminal windows so their output
 Before using the launcher for the first time, make sure:
 
 - The .NET 10 SDK and Node.js are installed.
-- SQL Server LocalDB is installed and the connection string in the backend's `appsettings.json` points to your local database.
+- PostgreSQL is reachable and the backend connection string points to that database.
 - Frontend dependencies have been installed once with `npm install` from `Portfoliosite-Frontend`.
 - The local database has been migrated. From the backend folder, run:
 
@@ -41,3 +41,15 @@ When deploying to a static web host, configure it to serve `index.html` for unkn
 ```powershell
 npm run build
 ```
+
+## Run with Docker Compose
+
+From the `Portfoliosite` workspace root, create `.env` from the example if needed. Set the Azure PostgreSQL connection string:
+
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+# If you copied the example, replace the Azure PostgreSQL values.
+docker compose up --build -d
+```
+
+Compose applies EF Core migrations to Azure PostgreSQL with a one-shot migration service, starts the API, and serves the production frontend through Nginx. Open `http://localhost:8080`. Do not commit `.env` or send its secrets to anyone.
