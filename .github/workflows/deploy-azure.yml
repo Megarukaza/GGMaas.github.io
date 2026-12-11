@@ -1,0 +1,110 @@
+name: Build and deploy Azure Container Apps
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: azure-production-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  ACR_NAME: megaruuniqueregistry
+  ACR_LOGIN_SERVER: megaruuniqueregistry.azurecr.io
+  RESOURCE_GROUP: my-app-rg
+  FRONTEND_APP: portfoliosite-frontend
+  BACKEND_APP: backend
+  IMAGE_TAG: ${{ github.sha }}
+
+jobs:
+  validate:
+    name: Backend tests and production builds
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out frontend
+        uses: actions/checkout@v4
+        with:
+          path: frontend
+
+      - name: Check out backend
+        uses: actions/checkout@v4
+        with:
+          repository: GGMaas/Portfoliosite-Backend
+          ref: main
+          path: backend
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Run backend tests
+        run: dotnet test backend/PortfolioSite.Tests/PortfolioSite.Tests.csproj --configuration Release
+
+      - name: Build backend for production
+        run: dotnet publish backend/C++.csproj --configuration Release --output "${RUNNER_TEMP}/backend-publish"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci --prefix frontend
+
+      - name: Build frontend for production
+        run: npm run build --prefix frontend
+
+  deploy:
+    name: Build, push, and deploy
+    needs: validate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Check out frontend
+        uses: actions/checkout@v4
+        with:
+          path: frontend
+
+      - name: Check out backend
+        uses: actions/checkout@v4
+        with:
+          repository: GGMaas/Portfoliosite-Backend
+          ref: main
+          path: backend
+
+      - name: Build backend image
+        run: docker build --platform linux/amd64 --file backend/Dockerfile --target production --tag "${ACR_LOGIN_SERVER}/portfoliosite-backend:${IMAGE_TAG}" backend
+
+      - name: Build frontend image
+        run: docker build --platform linux/amd64 --file frontend/Dockerfile --target production --build-arg VITE_API_BASE_URL=/api --tag "${ACR_LOGIN_SERVER}/portfoliosite-frontend:${IMAGE_TAG}" frontend
+
+      - name: Sign in to Azure
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Sign in to Azure Container Registry
+        run: az acr login --name "$ACR_NAME"
+
+      - name: Push both images
+        run: |
+          docker push "${ACR_LOGIN_SERVER}/portfoliosite-backend:${IMAGE_TAG}"
+          docker push "${ACR_LOGIN_SERVER}/portfoliosite-frontend:${IMAGE_TAG}"
+
+      - name: Deploy backend
+        run: az containerapp update --name "$BACKEND_APP" --resource-group "$RESOURCE_GROUP" --image "${ACR_LOGIN_SERVER}/portfoliosite-backend:${IMAGE_TAG}"
+
+      - name: Deploy frontend
+        run: az containerapp update --name "$FRONTEND_APP" --resource-group "$RESOURCE_GROUP" --image "${ACR_LOGIN_SERVER}/portfoliosite-frontend:${IMAGE_TAG}"
